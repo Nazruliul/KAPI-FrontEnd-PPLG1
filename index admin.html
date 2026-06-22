@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAPI Admin - Superadmin</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --blue: #2563eb; --blue-dark: #1d4ed8; --blue-light: #eff6ff; --blue-lighter: #dbeafe;
+  --green: #16a34a; --green-bg: #dcfce7;
+  --red: #dc2626; --red-bg: #fee2e2;
+  --amber: #d97706; --amber-bg: #fef3c7;
+  --orange: #ea580c; --orange-bg: #fff7ed;
+  --purple: #7c3aed; --purple-bg: #f5f3ff;
+  --sidebar-w: 200px; --header-h: 60px;
+  --bg: #f1f4f9; --surface: #ffffff;
+  --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+  --sidebar-bg: #0f172a; --sidebar-text: #94a3b8;
+  --sidebar-active: #1e3a8a; --radius: 12px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: var(--sidebar-w); background: var(--sidebar-bg); position: fixed; top: 0; left: 0; height: 100vh; display: flex; flex-direction: column; z-index: 100; }
+.sidebar-logo { padding: 18px 16px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1e293b; }
+.logo-icon { width: 34px; height: 34px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; flex-shrink: 0; }
+.logo-text strong { display: block; font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+.logo-text span { font-size: 10px; color: var(--sidebar-text); letter-spacing: 0.1em; text-transform: uppercase; }
+.nav { flex: 1; padding: 10px 8px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.nav-section { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 0.1em; text-transform: uppercase; padding: 14px 10px 6px; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; color: var(--sidebar-text); cursor: pointer; font-size: 13.5px; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; position: relative; }
+.nav-item:hover { background: #1e293b; color: #e2e8f0; }
+.nav-item.active { background: var(--sidebar-active); color: #fff; }
+.nav-item i { font-size: 17px; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+.sidebar-bottom { padding: 8px; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 1px; }
+.nav-bottom-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; color: var(--sidebar-text); cursor: pointer; font-size: 13px; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; }
+.nav-bottom-item:hover { background: #1e293b; color: #e2e8f0; }
+.nav-bottom-item.danger { color: #f87171; }
+.nav-bottom-item.danger:hover { background: #3f0f0f; color: #fca5a5; }
+.btn-bantuan { margin: 8px; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: none; color: var(--sidebar-text); cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-bantuan:hover { background: #1e293b; color: #e2e8f0; }
+
+/* ── MAIN ── */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── HEADER ── */
+.header { height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+.search-box { flex: 1; max-width: 400px; display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 0 14px; height: 38px; }
+.search-box i { color: var(--muted); font-size: 16px; }
+.search-box input { border: none; background: none; outline: none; font-size: 13px; color: var(--text); width: 100%; }
+.search-box input::placeholder { color: var(--muted); }
+.header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.notif-btn { position: relative; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; transition: all 0.15s; }
+.notif-btn:hover { background: var(--bg); color: var(--text); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid #fff; }
+.help-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; transition: all 0.15s; }
+.help-btn:hover { background: var(--bg); }
+.user-chip { display: flex; align-items: center; gap: 10px; padding-left: 14px; border-left: 1px solid var(--border); }
+.user-info-text { text-align: right; }
+.user-info-text strong { display: block; font-size: 13px; font-weight: 700; }
+.user-info-text span { font-size: 11px; color: var(--blue); font-weight: 600; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#3b82f6,#1d4ed8); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; cursor: pointer; }
+
+/* ── PAGE ── */
+.page { padding: 26px 28px 40px; display: none; }
+.page.active { display: block; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+.page-title h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+.page-title p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* ── BUTTONS ── */
+.btn-primary { display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: #fff; border: none; cursor: pointer; padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 700; transition: all 0.15s; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-outline { display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--text); border: 1px solid var(--border); cursor: pointer; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+.btn-outline:hover { background: var(--bg); }
+.btn-danger { display: inline-flex; align-items: center; gap: 6px; background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; cursor: pointer; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: all 0.15s; }
+.btn-danger:hover { background: #fecaca; }
+
+/* ── CARD ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* ── ADMIN DASHBOARD ── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.stat-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.stat-icon-wrap { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.si-blue { background: var(--blue-light); color: var(--blue); }
+.si-green { background: var(--green-bg); color: var(--green); }
+.si-amber { background: var(--amber-bg); color: var(--amber); }
+.si-purple { background: var(--purple-bg); color: var(--purple); }
+.si-red { background: var(--red-bg); color: var(--red); }
+.stat-badge-up { font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-bg); padding: 2px 8px; border-radius: 99px; }
+.stat-badge-down { font-size: 11px; font-weight: 700; color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 99px; }
+.stat-badge-warn { font-size: 11px; font-weight: 700; color: var(--red); background: var(--red-bg); padding: 2px 8px; border-radius: 99px; }
+.stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+.stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(--muted); }
+
+/* kasir aktif avatars */
+.kasir-avatars { display: flex; align-items: center; }
+.k-avatar { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; margin-left: -6px; }
+.k-avatar:first-child { margin-left: 0; }
+.k-avatar-more { background: #334155; font-size: 9px; color: #94a3b8; }
+
+/* ── CHART GRID ── */
+.chart-grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; margin-bottom: 20px; }
+.chart-card { padding: 20px; }
+.chart-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.chart-card-header h3 { font-size: 15px; font-weight: 700; }
+.chart-card-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.period-select { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--text); cursor: pointer; }
+
+/* stok menipis panel */
+.stok-panel { padding: 20px; display: flex; flex-direction: column; }
+.stok-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.stok-header h3 { font-size: 15px; font-weight: 700; }
+.stok-warn-icon { color: var(--amber); font-size: 18px; }
+.stok-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+.stok-item-icon { width: 36px; height: 36px; background: var(--bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 17px; }
+.stok-item-info { flex: 1; }
+.stok-item-name { font-size: 13px; font-weight: 700; }
+.stok-item-qty { font-size: 12px; color: var(--red); font-weight: 600; margin-top: 1px; }
+.stok-reorder { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 16px; transition: all 0.15s; }
+.stok-reorder:hover { background: var(--blue-light); border-color: var(--blue); }
+.stok-more { display: block; text-align: center; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--blue); cursor: pointer; border: none; background: none; width: 100%; padding: 6px; }
+.stok-more:hover { text-decoration: underline; }
+
+/* ── SVG CHART ── */
+.svg-chart { width: 100%; }
+.day-active text { fill: var(--blue); font-weight: 700; }
+
+/* ── TRANSAKSI TABLE ── */
+.trx-section { margin-bottom: 4px; }
+.trx-section-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 20px 4px; }
+.trx-section-header div h3 { font-size: 15px; font-weight: 700; }
+.trx-section-header div p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+table { width: 100%; border-collapse: collapse; }
+thead th { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+thead th.right { text-align: right; }
+tbody td { padding: 13px 20px; font-size: 13px; border-bottom: 1px solid var(--border); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafbfc; }
+.trx-id-link { color: var(--blue); font-weight: 700; cursor: pointer; text-decoration: none; }
+.trx-id-link:hover { text-decoration: underline; }
+.td-right { text-align: right; font-weight: 600; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.badge-berhasil { background: var(--green-bg); color: var(--green); }
+.badge-pending { background: var(--amber-bg); color: var(--amber); }
+.badge-batal { background: var(--red-bg); color: var(--red); }
+.badge-gagal { background: var(--red-bg); color: var(--red); }
+.trx-footer { text-align: center; padding: 14px; border-top: 1px solid var(--border); }
+.trx-footer button { font-size: 13px; font-weight: 700; color: var(--blue); cursor: pointer; border: none; background: none; }
+.trx-footer button:hover { text-decoration: underline; }
+
+/* ── PRODUK ADMIN ── */
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.toolbar .search-box { max-width: 260px; flex: none; }
+.select-filter { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 0 12px; height: 36px; font-size: 13px; color: var(--text); cursor: pointer; }
+.product-table-wrap { overflow-x: auto; }
+.stock-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.stock-ok { background: var(--green-bg); color: var(--green); }
+.stock-low { background: var(--amber-bg); color: var(--amber); }
+.stock-critical { background: var(--red-bg); color: var(--red); }
+.action-btns { display: flex; gap: 6px; justify-content: flex-end; }
+.icon-action { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; transition: all 0.15s; }
+.icon-action:hover { background: var(--bg); color: var(--text); }
+.icon-action.del:hover { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+
+/* ── KASIR MANAGEMENT ── */
+.kasir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.kasir-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.kasir-card-top { display: flex; align-items: center; gap: 12px; }
+.kasir-avatar-lg { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0; }
+.kasir-name { font-size: 14px; font-weight: 700; }
+.kasir-role { font-size: 12px; color: var(--muted); }
+.kasir-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg); border-radius: 8px; padding: 12px; }
+.ks-item label { font-size: 11px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 2px; }
+.ks-item span { font-size: 14px; font-weight: 700; }
+.kasir-footer { display: flex; align-items: center; justify-content: space-between; }
+.kasir-status { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-on { background: var(--green); }
+.dot-off { background: var(--muted); }
+.dot-on + span { color: var(--green); }
+.dot-off + span { color: var(--muted); }
+
+/* ── LAPORAN ADMIN ── */
+.laporan-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 20px; }
+.lap-card { padding: 20px; }
+.lap-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+.lap-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+.lap-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+
+/* ── PENGATURAN ── */
+.settings-grid { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+.settings-nav { display: flex; flex-direction: column; gap: 2px; }
+.settings-nav-item { padding: 9px 12px; border-radius: 8px; border: none; background: none; cursor: pointer; font-size: 13px; text-align: left; color: var(--muted); display: flex; align-items: center; gap: 8px; transition: all 0.15s; font-weight: 500; }
+.settings-nav-item:hover { background: var(--bg); color: var(--text); }
+.settings-nav-item.active { background: var(--blue-light); color: var(--blue); font-weight: 700; }
+.settings-nav-item i { font-size: 16px; }
+.settings-panel { padding: 24px; }
+.settings-panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.form-group label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.form-input { border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 13px; color: var(--text); outline: none; transition: border 0.15s; background: var(--surface); }
+.form-input:focus { border-color: var(--blue); }
+.form-input:disabled { background: var(--bg); color: var(--muted); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info strong { display: block; font-size: 13px; font-weight: 600; }
+.toggle-info span { font-size: 12px; color: var(--muted); }
+.toggle { position: relative; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 99px; cursor: pointer; transition: .2s; }
+.toggle-slider:before { content:''; position:absolute; width:16px; height:16px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+.toggle input:checked + .toggle-slider { background: var(--blue); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+/* ── RIWAYAT ADMIN ── */
+.filter-row { display: flex; gap: 8px; margin-bottom: 18px; align-items: center; flex-wrap: wrap; }
+.filter-tabs { display: flex; gap: 3px; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+.filter-tab { padding: 6px 14px; border-radius: 7px; border: none; background: none; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.filter-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 700; }
+.date-input { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 0 12px; height: 36px; font-size: 13px; color: var(--text); cursor: pointer; }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border-radius: 16px; padding: 28px; width: 440px; max-width: calc(100vw - 40px); transform: translateY(10px); transition: transform 0.2s; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h3 { font-size: 17px; font-weight: 800; }
+.modal-close { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--muted); }
+.modal-close:hover { background: var(--bg); }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--green); padding: 12px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 999; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast i { color: var(--green); font-size: 18px; }
+.toast.warn { border-left-color: var(--amber); }
+.toast.warn i { color: var(--amber); }
+
+/* ── MISC ── */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+.empty-state i { font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.chip-blue { background: var(--blue-light); color: var(--blue); }
+.chip-purple { background: var(--purple-bg); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="ti ti-cash-register"></i></div>
+    <div class="logo-text">
+      <strong>KAPI</strong>
+      <span>Kasir Pintar</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </button>
+
+    <div class="nav-section">Operasional</div>
+    <button class="nav-item" data-page="produk" onclick="navigate('produk',this)">
+      <i class="ti ti-package"></i> Produk
+    </button>
+    <button class="nav-item" data-page="transaksi" onclick="navigate('transaksi',this)">
+      <i class="ti ti-device-desktop"></i> Transaksi POS
+    </button>
+    <button class="nav-item" data-page="riwayat" onclick="navigate('riwayat',this)">
+      <i class="ti ti-history"></i> Riwayat
+    </button>
+    <button class="nav-item" data-page="laporan" onclick="navigate('laporan',this)">
+      <i class="ti ti-chart-bar"></i> Laporan
+    </button>
+
+    <div class="nav-section">Admin</div>
+    <button class="nav-item" data-page="kasir" onclick="navigate('kasir',this)">
+      <i class="ti ti-users"></i> Kelola Kasir
+      <span class="nav-badge">5</span>
+    </button>
+    <button class="nav-item" data-page="inventori" onclick="navigate('inventori',this)">
+      <i class="ti ti-clipboard-list"></i> Inventori
+      <span class="nav-badge" style="background:var(--amber)">12</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="btn-bantuan" onclick="showToast('Membuka pusat bantuan...')">
+      <i class="ti ti-help-circle"></i> Bantuan
+    </button>
+    <button class="nav-bottom-item" data-page="pengaturan" onclick="navigate('pengaturan',this)">
+      <i class="ti ti-settings"></i> Pengaturan
+    </button>
+    <button class="nav-bottom-item danger" onclick="showToast('Sampai jumpa, Admin!')">
+      <i class="ti ti-logout"></i> Keluar
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="search-box">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Cari transaksi, produk, atau pelanggan...">
+    </div>
+    <div class="header-right">
+      <button class="notif-btn" onclick="showToast('12 notifikasi baru','warn')">
+        <i class="ti ti-bell"></i>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="help-btn" onclick="showToast('Pusat bantuan dibuka')">
+        <i class="ti ti-help-circle"></i>
+      </button>
+      <div class="user-chip">
+        <div class="user-info-text">
+          <strong>Admin KAPI</strong>
+          <span>Superadmin</span>
+        </div>
+        <div class="avatar">AK</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════ DASHBOARD ══════════ -->
+  <div class="page active" id="page-dashboard">
+
+    <!-- STAT CARDS -->
+    <div class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-card-top">
+          <div class="stat-icon-wrap si-blue"><i class="ti ti-device-desktop"></i></div>
+          <span class="stat-badge-up">+12.5%</span>
+        </div>
+        <div class="stat-label">Total Penjualan</div>
+        <div class="stat-value" style="color:var(--blue)">Rp 45,28 jt</div>
+        <div class="stat-sub">Bulan ini vs bulan lalu</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-card-top">
+          <div class="stat-icon-wrap si-green"><i class="ti ti-cash-register"></i></div>
+          <span class="stat-badge-up">+8.2%</span>
+        </div>
+        <div class="stat-label">Jumlah Transaksi</div>
+        <div class="stat-value" style="color:var(--green)">1.284</div>
+        <div class="stat-sub">Bulan ini vs bulan lalu</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-card-top">
+          <div class="stat-icon-wrap si-red"><i class="ti ti-alert-triangle"></i></div>
+          <span class="stat-badge-warn">Penting</span>
+        </div>
+        <div class="stat-label">Stok Kritis</div>
+        <div class="stat-value" style="color:var(--red)">12 Item</div>
+        <div class="stat-sub">Perlu segera restock</div>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat-card-top">
+          <div class="stat-icon-wrap si-purple"><i class="ti ti-user-check"></i></div>
+          <div class="kasir-avatars">
+            <div class="k-avatar" style="background:#3b82f6">BS</div>
+            <div class="k-avatar" style="background:#8b5cf6">RH</div>
+            <div class="k-avatar k-avatar-more">+3</div>
+          </div>
+        </div>
+        <div class="stat-label">Kasir Aktif</div>
+        <div class="stat-value" style="color:var(--purple)">5</div>
+        <div class="stat-sub">5 terminal beroperasi</div>
+      </div>
+    </div>
+
+    <!-- CHART + STOK -->
+    <div class="chart-grid">
+      <div class="card chart-card">
+        <div class="chart-card-header">
+          <div>
+            <h3>Tren Penjualan Mingguan</h3>
+            <p>Statistik performa 7 hari terakhir</p>
+          </div>
+          <select class="period-select" onchange="updateChart(this.value)">
+            <option value="7">7 Hari Terakhir</option>
+            <option value="14">14 Hari Terakhir</option>
+            <option value="30">30 Hari Terakhir</option>
+          </select>
+        </div>
+        <!-- SVG CHART -->
+        <svg class="svg-chart" viewBox="0 0 540 200" id="trend-chart">
+          <!-- grid -->
+          <line x1="50" y1="20" x2="530" y2="20" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="50" y1="60" x2="530" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="50" y1="100" x2="530" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="50" y1="140" x2="530" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="50" y1="170" x2="530" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+          <!-- y-labels -->
+          <text x="44" y="23" text-anchor="end" font-size="10" fill="#94a3b8">12jt</text>
+          <text x="44" y="63" text-anchor="end" font-size="10" fill="#94a3b8">9jt</text>
+          <text x="44" y="103" text-anchor="end" font-size="10" fill="#94a3b8">6jt</text>
+          <text x="44" y="143" text-anchor="end" font-size="10" fill="#94a3b8">3jt</text>
+          <text x="44" y="173" text-anchor="end" font-size="10" fill="#94a3b8">0</text>
+          <!-- area fill -->
+          <polygon id="chart-area" points="120,140 190,110 260,125 330,60 400,80 470,38 120,170" fill="#dbeafe" opacity="0.5"/>
+          <!-- line -->
+          <polyline id="chart-line" points="120,140 190,110 260,125 330,60 400,80 470,38" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- dots -->
+          <circle cx="120" cy="140" r="4" fill="#2563eb" id="d0"/>
+          <circle cx="190" cy="110" r="4" fill="#2563eb" id="d1"/>
+          <circle cx="260" cy="125" r="4" fill="#2563eb" id="d2"/>
+          <circle cx="330" cy="60" r="5" fill="#fff" stroke="#2563eb" stroke-width="2.5" id="d3"/>
+          <circle cx="400" cy="80" r="4" fill="#2563eb" id="d4"/>
+          <circle cx="470" cy="38" r="4" fill="#2563eb" id="d5"/>
+          <!-- x-labels -->
+          <text x="120" y="192" text-anchor="middle" font-size="11" fill="#94a3b8" id="xl0">Sen</text>
+          <text x="190" y="192" text-anchor="middle" font-size="11" fill="#94a3b8" id="xl1">Sel</text>
+          <text x="260" y="192" text-anchor="middle" font-size="11" fill="#94a3b8" id="xl2">Rab</text>
+          <text x="330" y="192" text-anchor="middle" font-size="11" fill="#2563eb" font-weight="700" id="xl3">Rab</text>
+          <text x="400" y="192" text-anchor="middle" font-size="11" fill="#94a3b8" id="xl4">Jum</text>
+          <text x="470" y="192" text-anchor="middle" font-size="11" fill="#94a3b8" id="xl5">Sab</text>
+        </svg>
+      </div>
+
+      <div class="card stok-panel">
+        <div class="stok-header">
+          <i class="ti ti-alert-triangle stok-warn-icon"></i>
+          <h3>Stok Menipis</h3>
+        </div>
+        <div class="stok-item">
+          <div class="stok-item-icon"><i class="ti ti-coffee"></i></div>
+          <div class="stok-item-info">
+            <div class="stok-item-name">Arabica Beans 1kg</div>
+            <div class="stok-item-qty">Tersisa: 2 Unit</div>
+          </div>
+          <button class="stok-reorder" onclick="showToast('Reorder Arabica Beans dikirim!')"><i class="ti ti-shopping-cart-plus"></i></button>
+        </div>
+        <div class="stok-item">
+          <div class="stok-item-icon"><i class="ti ti-cup"></i></div>
+          <div class="stok-item-info">
+            <div class="stok-item-name">Paper Cup 8oz</div>
+            <div class="stok-item-qty">Tersisa: 15 Unit</div>
+          </div>
+          <button class="stok-reorder" onclick="showToast('Reorder Paper Cup dikirim!')"><i class="ti ti-shopping-cart-plus"></i></button>
+        </div>
+        <div class="stok-item">
+          <div class="stok-item-icon"><i class="ti ti-bottle"></i></div>
+          <div class="stok-item-info">
+            <div class="stok-item-name">Fresh Milk 1L</div>
+            <div class="stok-item-qty">Tersisa: 5 Unit</div>
+          </div>
+          <button class="stok-reorder" onclick="showToast('Reorder Fresh Milk dikirim!')"><i class="ti ti-shopping-cart-plus"></i></button>
+        </div>
+        <button class="stok-more" onclick="navigate('inventori',null)">Lihat Semua Inventori</button>
+      </div>
+    </div>
+
+    <!-- TRANSAKSI TERBARU -->
+    <div class="card trx-section">
+      <div class="trx-section-header">
+        <div>
+          <h3>Transaksi Terbaru</h3>
+          <p>Daftar 5 transaksi terakhir hari ini</p>
+        </div>
+        <button class="btn-outline" onclick="showToast('Mengekspor CSV...')">
+          <i class="ti ti-download"></i> Ekspor CSV
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID Transaksi</th>
+            <th>Waktu</th>
+            <th>Pelanggan</th>
+            <th>Metode</th>
+            <th class="right">Total</th>
+            <th class="right">Status</th>
+          </tr>
+        </thead>
+        <tbody id="dash-trx-body"></tbody>
+      </table>
+      <div class="trx-footer">
+        <button onclick="navigate('riwayat',null)">Lihat Semua Riwayat Transaksi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PRODUK ══════════ -->
+  <div class="page" id="page-produk">
+    <div class="page-header">
+      <div class="page-title"><h1>Produk</h1><p>Kelola katalog & harga produk.</p></div>
+      <button class="btn-primary" onclick="openModal('modal-tambah-produk')"><i class="ti ti-plus"></i> Tambah Produk</button>
+    </div>
+    <div class="toolbar">
+      <div class="search-box" style="max-width:260px;flex:none">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Cari produk..." oninput="filterAdminProduk(this.value)">
+      </div>
+      <select class="select-filter" onchange="filterAdminKat(this.value)">
+        <option value="">Semua Kategori</option>
+        <option value="Minuman">Minuman</option>
+        <option value="Makanan">Makanan</option>
+        <option value="Snack">Snack</option>
+        <option value="Bahan Baku">Bahan Baku</option>
+      </select>
+      <select class="select-filter">
+        <option>Semua Stok</option>
+        <option>Stok Aman</option>
+        <option>Stok Menipis</option>
+        <option>Stok Kritis</option>
+      </select>
+    </div>
+    <div class="card product-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Produk</th>
+            <th>SKU</th>
+            <th>Kategori</th>
+            <th class="right">Harga Jual</th>
+            <th class="right">Stok</th>
+            <th class="right">Status</th>
+            <th class="right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="admin-produk-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ TRANSAKSI POS ══════════ -->
+  <div class="page" id="page-transaksi">
+    <div class="page-header">
+      <div class="page-title"><h1>Transaksi POS</h1><p>Monitor semua terminal kasir yang aktif.</p></div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:20px">
+      <div class="card stat-card">
+        <div class="stat-card-top"><div class="stat-icon-wrap si-blue"><i class="ti ti-device-desktop"></i></div></div>
+        <div class="stat-label">Terminal Aktif</div>
+        <div class="stat-value" style="color:var(--blue)">5</div>
+        <div class="stat-sub">dari 8 terminal</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-card-top"><div class="stat-icon-wrap si-green"><i class="ti ti-clock"></i></div></div>
+        <div class="stat-label">Transaksi Hari Ini</div>
+        <div class="stat-value" style="color:var(--green)">124</div>
+        <div class="stat-sub">per jam: ~15 trx</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-card-top"><div class="stat-icon-wrap si-amber"><i class="ti ti-currency-dollar"></i></div></div>
+        <div class="stat-label">Omset Hari Ini</div>
+        <div class="stat-value" style="color:var(--amber)">Rp 4,25 jt</div>
+        <div class="stat-sub">target: Rp 8 jt</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-card-top"><div class="stat-icon-wrap si-purple"><i class="ti ti-receipt"></i></div></div>
+        <div class="stat-label">Rata-rata Transaksi</div>
+        <div class="stat-value" style="color:var(--purple)">Rp 34rb</div>
+        <div class="stat-sub">per transaksi</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="trx-section-header">
+        <div><h3>Monitor Terminal</h3><p>Status terminal kasir secara real-time</p></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Terminal</th>
+            <th>Kasir</th>
+            <th>Shift</th>
+            <th class="right">Trx Hari Ini</th>
+            <th class="right">Omset</th>
+            <th class="right">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Terminal 1</b></td><td>Budi Santoso</td><td>Pagi (07:00–15:00)</td><td class="td-right">42</td><td class="td-right" style="color:var(--blue)">Rp 1.420.000</td><td style="text-align:right"><span class="badge badge-berhasil">AKTIF</span></td></tr>
+          <tr><td><b>Terminal 2</b></td><td>Rini Handayani</td><td>Pagi (07:00–15:00)</td><td class="td-right">38</td><td class="td-right" style="color:var(--blue)">Rp 1.150.000</td><td style="text-align:right"><span class="badge badge-berhasil">AKTIF</span></td></tr>
+          <tr><td><b>Terminal 3</b></td><td>Andi Pratama</td><td>Siang (11:00–19:00)</td><td class="td-right">29</td><td class="td-right" style="color:var(--blue)">Rp 890.000</td><td style="text-align:right"><span class="badge badge-berhasil">AKTIF</span></td></tr>
+          <tr><td><b>Terminal 4</b></td><td>Siska Putri</td><td>Siang (11:00–19:00)</td><td class="td-right">15</td><td class="td-right" style="color:var(--blue)">Rp 580.000</td><td style="text-align:right"><span class="badge badge-berhasil">AKTIF</span></td></tr>
+          <tr><td><b>Terminal 5</b></td><td>Deni Kurniawan</td><td>Malam (15:00–23:00)</td><td class="td-right">0</td><td class="td-right" style="color:var(--muted)">—</td><td style="text-align:right"><span class="badge badge-berhasil">AKTIF</span></td></tr>
+          <tr><td><b>Terminal 6</b></td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">—</td><td class="td-right" style="color:var(--muted)">—</td><td class="td-right" style="color:var(--muted)">—</td><td style="text-align:right"><span class="badge badge-batal">OFFLINE</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ RIWAYAT ══════════ -->
+  <div class="page" id="page-riwayat">
+    <div class="page-header">
+      <div class="page-title"><h1>Riwayat Transaksi</h1><p>Semua transaksi dari seluruh terminal.</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-outline" onclick="showToast('Mengekspor PDF...')"><i class="ti ti-file-type-pdf"></i> PDF</button>
+        <button class="btn-outline" onclick="showToast('Mengekspor CSV...')"><i class="ti ti-download"></i> CSV</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter(this,'semua')">Semua</button>
+        <button class="filter-tab" onclick="setFilter(this,'berhasil')">Berhasil</button>
+        <button class="filter-tab" onclick="setFilter(this,'pending')">Pending</button>
+        <button class="filter-tab" onclick="setFilter(this,'batal')">Batal</button>
+        <button class="filter-tab" onclick="setFilter(this,'gagal')">Gagal</button>
+      </div>
+      <input type="date" class="date-input" value="2024-06-18">
+      <select class="select-filter">
+        <option>Semua Terminal</option>
+        <option>Terminal 1</option>
+        <option>Terminal 2</option>
+        <option>Terminal 3</option>
+      </select>
+      <select class="select-filter">
+        <option>Semua Metode</option>
+        <option>Tunai</option>
+        <option>QRIS</option>
+        <option>Kartu Debit</option>
+      </select>
+    </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID Transaksi</th>
+            <th>Waktu</th>
+            <th>Pelanggan</th>
+            <th>Kasir</th>
+            <th>Metode</th>
+            <th class="right">Total</th>
+            <th class="right">Status</th>
+          </tr>
+        </thead>
+        <tbody id="admin-riwayat-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ LAPORAN ══════════ -->
+  <div class="page" id="page-laporan">
+    <div class="page-header">
+      <div class="page-title"><h1>Laporan</h1><p>Analisis penjualan & performa toko.</p></div>
+      <div style="display:flex;gap:8px">
+        <select class="select-filter"><option>Juni 2024</option><option>Mei 2024</option><option>April 2024</option></select>
+        <button class="btn-outline" onclick="showToast('Mengunduh laporan...')"><i class="ti ti-file-download"></i> Unduh PDF</button>
+      </div>
+    </div>
+
+    <div class="laporan-grid">
+      <div class="card lap-card">
+        <div class="lap-label">Total Penjualan Bulan Ini</div>
+        <div class="lap-value" style="color:var(--blue)">Rp 45.280.000</div>
+        <div class="lap-sub"><span class="up">↑ 12.5%</span> vs bulan lalu (Rp 40,2jt)</div>
+      </div>
+      <div class="card lap-card">
+        <div class="lap-label">Total Transaksi</div>
+        <div class="lap-value" style="color:var(--green)">1.284</div>
+        <div class="lap-sub"><span class="up">↑ 8.2%</span> vs bulan lalu (1.187)</div>
+      </div>
+      <div class="card lap-card">
+        <div class="lap-label">Rata-rata Nilai Transaksi</div>
+        <div class="lap-value">Rp 35.264</div>
+        <div class="lap-sub"><span class="up">↑ 3.9%</span> per transaksi</div>
+      </div>
+      <div class="card lap-card">
+        <div class="lap-label">Produk Terlaris</div>
+        <div class="lap-value" style="font-size:18px">Kopi Susu</div>
+        <div class="lap-sub">412 terjual bulan ini</div>
+      </div>
+      <div class="card lap-card">
+        <div class="lap-label">Metode Bayar Terpopuler</div>
+        <div class="lap-value" style="font-size:18px">QRIS</div>
+        <div class="lap-sub">58% dari total transaksi</div>
+      </div>
+      <div class="card lap-card">
+        <div class="lap-label">Kasir Terbaik</div>
+        <div class="lap-value" style="font-size:18px">Budi Santoso</div>
+        <div class="lap-sub">Rp 14,2jt omset bulan ini</div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-card-header">
+        <div><h3>Grafik Penjualan Bulanan</h3><p>Perbandingan 6 bulan terakhir</p></div>
+      </div>
+      <svg viewBox="0 0 540 200" style="width:100%">
+        <line x1="50" y1="20" x2="530" y2="20" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="50" y1="60" x2="530" y2="60" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="50" y1="100" x2="530" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="50" y1="140" x2="530" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="50" y1="170" x2="530" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="44" y="23" text-anchor="end" font-size="10" fill="#94a3b8">50jt</text>
+        <text x="44" y="63" text-anchor="end" font-size="10" fill="#94a3b8">37,5jt</text>
+        <text x="44" y="103" text-anchor="end" font-size="10" fill="#94a3b8">25jt</text>
+        <text x="44" y="143" text-anchor="end" font-size="10" fill="#94a3b8">12,5jt</text>
+        <!-- bars -->
+        <rect x="95" y="120" width="40" height="50" rx="5" fill="#dbeafe"/>
+        <rect x="175" y="100" width="40" height="70" rx="5" fill="#dbeafe"/>
+        <rect x="255" y="80" width="40" height="90" rx="5" fill="#dbeafe"/>
+        <rect x="335" y="90" width="40" height="80" rx="5" fill="#dbeafe"/>
+        <rect x="415" y="70" width="40" height="100" rx="5" fill="#dbeafe"/>
+        <rect x="495" y="55" width="40" height="115" rx="5" fill="#2563eb"/>
+        <!-- labels -->
+        <text x="115" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">Jan</text>
+        <text x="195" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">Feb</text>
+        <text x="275" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">Mar</text>
+        <text x="355" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">Apr</text>
+        <text x="435" y="192" text-anchor="middle" font-size="11" fill="#94a3b8">Mei</text>
+        <text x="515" y="192" text-anchor="middle" font-size="11" fill="#2563eb" font-weight="700">Jun</text>
+      </svg>
+    </div>
+  </div>
+
+ 
+  <div class="page" id="page-kasir">
+    <div class="page-header">
+      <div class="page-title"><h1>Kelola Kasir</h1><p>Manajemen akun dan performa kasir.</p></div>
+      <button class="btn-primary" onclick="openModal('modal-tambah-kasir')"><i class="ti ti-user-plus"></i> Tambah Kasir</button>
+    </div>
+    <div class="kasir-grid" id="kasir-grid"></div>
+  </div>
+
+  
+  <div class="page" id="page-inventori">
+    <div class="page-header">
+      <div class="page-title"><h1>Inventori</h1><p>Kelola stok bahan baku & produk.</p></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-outline" onclick="showToast('Ekspor inventori...')"><i class="ti ti-download"></i> Ekspor</button>
+        <button class="btn-primary" onclick="openModal('modal-tambah-stok')"><i class="ti ti-plus"></i> Tambah Stok</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px;padding:20px">
+      <div class="stat-grid" style="margin-bottom:0">
+        <div style="text-align:center;padding:12px;background:var(--bg);border-radius:10px">
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px">TOTAL ITEM</div>
+          <div style="font-size:22px;font-weight:800">48</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:var(--green-bg);border-radius:10px">
+          <div style="font-size:11px;color:var(--green);font-weight:700;margin-bottom:4px">STOK AMAN</div>
+          <div style="font-size:22px;font-weight:800;color:var(--green)">36</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:var(--amber-bg);border-radius:10px">
+          <div style="font-size:11px;color:var(--amber);font-weight:700;margin-bottom:4px">MENIPIS</div>
+          <div style="font-size:22px;font-weight:800;color:var(--amber)">10</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:var(--red-bg);border-radius:10px">
+          <div style="font-size:11px;color:var(--red);font-weight:700;margin-bottom:4px">KRITIS</div>
+          <div style="font-size:22px;font-weight:800;color:var(--red)">2</div>
+        </div>
+      </div>
+    </div>
+    <div class="card product-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Item</th>
+            <th>Kode</th>
+            <th>Kategori</th>
+            <th class="right">Stok Saat Ini</th>
+            <th class="right">Min. Stok</th>
+            <th class="right">Status</th>
+            <th class="right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="inventori-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  
+  <div class="page" id="page-pengaturan">
+    <div class="page-header">
+      <div class="page-title"><h1>Pengaturan</h1><p>Konfigurasi sistem dan preferensi toko.</p></div>
+    </div>
+    <div class="settings-grid">
+      <div class="card" style="padding:12px;height:fit-content">
+        <div class="settings-nav">
+          <button class="settings-nav-item active" onclick="switchSettings(this,'s-toko')"><i class="ti ti-building-store"></i> Info Toko</button>
+          <button class="settings-nav-item" onclick="switchSettings(this,'s-akun')"><i class="ti ti-user-cog"></i> Akun Admin</button>
+          <button class="settings-nav-item" onclick="switchSettings(this,'s-pembayaran')"><i class="ti ti-credit-card"></i> Metode Bayar</button>
+          <button class="settings-nav-item" onclick="switchSettings(this,'s-notif')"><i class="ti ti-bell-cog"></i> Notifikasi</button>
+          <button class="settings-nav-item" onclick="switchSettings(this,'s-printer')"><i class="ti ti-printer"></i> Printer & Struk</button>
+        </div>
+      </div>
+      <div>
+        <!-- TOKO -->
+        <div class="card settings-panel" id="s-toko">
+          <h3>Informasi Toko</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Nama Toko</label><input class="form-input" value="Warung KAPI Jaya"></div>
+            <div class="form-group"><label>Nomor Telepon</label><input class="form-input" value="0812-3456-7890"></div>
+          </div>
+          <div class="form-group"><label>Alamat Lengkap</label><input class="form-input" value="Jl. Merdeka No. 12, Bandung, Jawa Barat 40115"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Pajak Default (%)</label><input class="form-input" type="number" value="10"></div>
+            <div class="form-group"><label>Mata Uang</label><select class="form-input"><option>IDR - Rupiah</option></select></div>
+          </div>
+          <div class="form-group"><label>Nomor NPWP</label><input class="form-input" value="01.234.567.8-901.000"></div>
+          <button class="btn-primary" onclick="showToast('Informasi toko berhasil disimpan!')"><i class="ti ti-device-floppy"></i> Simpan Perubahan</button>
+        </div>
+        
+        <div class="card settings-panel" id="s-akun" style="display:none">
+          <h3>Akun Admin</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Nama Lengkap</label><input class="form-input" value="Admin KAPI"></div>
+            <div class="form-group"><label>Email</label><input class="form-input" type="email" value="admin@kapikasir.id"></div>
+          </div>
+          <div class="form-group"><label>Username</label><input class="form-input" value="superadmin_kapi"></div>
+          <div class="divider"></div>
+          <div class="form-group"><label>Password Lama</label><input class="form-input" type="password" placeholder="••••••••"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Password Baru</label><input class="form-input" type="password" placeholder="••••••••"></div>
+            <div class="form-group"><label>Konfirmasi Password</label><input class="form-input" type="password" placeholder="••••••••"></div>
+          </div>
+          <button class="btn-primary" onclick="showToast('Akun admin berhasil diperbarui!')"><i class="ti ti-device-floppy"></i> Simpan</button>
+        </div>
+        <!-- PEMBAYARAN -->
+        <div class="card settings-panel" id="s-pembayaran" style="display:none">
+          <h3>Metode Pembayaran</h3>
+          <div class="toggle-row"><div class="toggle-info"><strong>Tunai</strong><span>Pembayaran uang tunai</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>QRIS GoPay</strong><span>Terintegrasi dengan GoPay</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>QRIS OVO</strong><span>Terintegrasi dengan OVO</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Kartu Debit</strong><span>EDC BCA, Mandiri, BNI</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Kartu Kredit</strong><span>Visa, Mastercard</span></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Transfer Bank</strong><span>Manual via BCA, Mandiri</span></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <button class="btn-primary" style="margin-top:16px" onclick="showToast('Metode pembayaran disimpan!')"><i class="ti ti-device-floppy"></i> Simpan</button>
+        </div>
+       
+        <div class="card settings-panel" id="s-notif" style="display:none">
+          <h3>Pengaturan Notifikasi</h3>
+          <div class="toggle-row"><div class="toggle-info"><strong>Notifikasi Stok Menipis</strong><span>Kirim notifikasi saat stok di bawah minimum</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Laporan Harian Otomatis</strong><span>Kirim ringkasan penjualan tiap malam</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Transaksi Besar</strong><span>Alert jika ada transaksi di atas Rp 500.000</span></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Kasir Login/Logout</strong><span>Notifikasi setiap kasir masuk atau keluar</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <button class="btn-primary" style="margin-top:16px" onclick="showToast('Pengaturan notifikasi disimpan!')"><i class="ti ti-device-floppy"></i> Simpan</button>
+        </div>
+        <!-- PRINTER -->
+        <div class="card settings-panel" id="s-printer" style="display:none">
+          <h3>Printer & Struk</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Printer Default</label><select class="form-input"><option>Epson TM-T82X</option><option>Star TSP100</option></select></div>
+            <div class="form-group"><label>Ukuran Kertas</label><select class="form-input"><option>58mm</option><option>80mm</option></select></div>
+          </div>
+          <div class="form-group"><label>Header Struk</label><input class="form-input" value="WARUNG KAPI JAYA"></div>
+          <div class="form-group"><label>Footer Struk</label><input class="form-input" value="Terima kasih telah berbelanja!"></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Cetak Otomatis</strong><span>Cetak struk setelah transaksi selesai</span></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-info"><strong>Tampilkan Logo</strong><span>Cetak logo toko di bagian atas struk</span></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+          <button class="btn-primary" style="margin-top:16px" onclick="showToast('Pengaturan printer disimpan!')"><i class="ti ti-device-floppy"></i> Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+
+<div class="modal-overlay" id="modal-tambah-produk" onclick="closeModalOutside(event,'modal-tambah-produk')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Produk Baru</h3>
+      <button class="modal-close" onclick="closeModal('modal-tambah-produk')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group"><label>Nama Produk</label><input class="form-input" placeholder="cth. Kopi Susu Gula Aren"></div>
+    <div class="form-row">
+      <div class="form-group"><label>SKU</label><input class="form-input" placeholder="MNM-009"></div>
+      <div class="form-group"><label>Kategori</label><select class="form-input"><option>Minuman</option><option>Makanan</option><option>Snack</option><option>Bahan Baku</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Harga Jual (Rp)</label><input class="form-input" type="number" placeholder="25000"></div>
+      <div class="form-group"><label>Harga Modal (Rp)</label><input class="form-input" type="number" placeholder="15000"></div>
+    </div>
+    <div class="form-group"><label>Stok Awal</label><input class="form-input" type="number" placeholder="50"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-tambah-produk')">Batal</button>
+      <button class="btn-primary" onclick="tambahProduk()"><i class="ti ti-plus"></i> Tambah Produk</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-tambah-kasir" onclick="closeModalOutside(event,'modal-tambah-kasir')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tambah Kasir Baru</h3>
+      <button class="modal-close" onclick="closeModal('modal-tambah-kasir')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Nama Lengkap</label><input class="form-input" placeholder="cth. Ahmad Fauzi"></div>
+      <div class="form-group"><label>Username</label><input class="form-input" placeholder="cth. ahmad.fauzi"></div>
+    </div>
+    <div class="form-group"><label>Email</label><input class="form-input" type="email" placeholder="ahmad@email.com"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Password</label><input class="form-input" type="password" placeholder="••••••••"></div>
+      <div class="form-group"><label>Shift</label><select class="form-input"><option>Shift Pagi (07:00–15:00)</option><option>Shift Siang (11:00–19:00)</option><option>Shift Malam (15:00–23:00)</option></select></div>
+    </div>
+    <div class="form-group"><label>Terminal</label><select class="form-input"><option>Terminal 1</option><option>Terminal 2</option><option>Terminal 3</option><option>Terminal 6 (Offline)</option></select></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-tambah-kasir')">Batal</button>
+      <button class="btn-primary" onclick="tambahKasir()"><i class="ti ti-user-plus"></i> Tambah Kasir</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-tambah-stok" onclick="closeModalOutside(event,'modal-tambah-stok')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Update Stok</h3>
+      <button class="modal-close" onclick="closeModal('modal-tambah-stok')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group"><label>Pilih Item</label><select class="form-input"><option>Arabica Beans 1kg</option><option>Paper Cup 8oz</option><option>Fresh Milk 1L</option><option>Es Teh Manis</option></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Jumlah Tambah</label><input class="form-input" type="number" placeholder="50"></div>
+      <div class="form-group"><label>Satuan</label><select class="form-input"><option>Unit</option><option>Kg</option><option>Liter</option><option>Karton</option></select></div>
+    </div>
+    <div class="form-group"><label>Catatan (opsional)</label><input class="form-input" placeholder="cth. Restock dari supplier utama"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-tambah-stok')">Batal</button>
+      <button class="btn-primary" onclick="updateStok()"><i class="ti ti-plus"></i> Update Stok</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="toast" id="toast">
+  <i class="ti ti-check" id="toast-icon"></i>
+  <span id="toast-msg">Berhasil</span>
+</div>
+
+<script>
+
+const produkData = [
+  { id:1, nama:'Es Teh Manis', sku:'MNM-001', kat:'Minuman', harga:5000, modal:2000, stok:120, emoji:'🧋' },
+  { id:2, nama:'Kopi Susu', sku:'MNM-002', kat:'Minuman', harga:18000, modal:9000, stok:80, emoji:'☕' },
+  { id:3, nama:'Nasi Goreng', sku:'MKN-001', kat:'Makanan', harga:20000, modal:11000, stok:45, emoji:'🍳' },
+  { id:4, nama:'Mie Ayam', sku:'MKN-002', kat:'Makanan', harga:18000, modal:10000, stok:30, emoji:'🍜' },
+  { id:5, nama:'Keripik Singkong', sku:'SNK-001', kat:'Snack', harga:7000, modal:3500, stok:8, emoji:'🥔' },
+  { id:6, nama:'Air Mineral', sku:'MNM-003', kat:'Minuman', harga:3000, modal:1500, stok:200, emoji:'💧' },
+  { id:7, nama:'Soto Ayam', sku:'MKN-003', kat:'Makanan', harga:22000, modal:12000, stok:25, emoji:'🍲' },
+  { id:8, nama:'Biskuit Coklat', sku:'SNK-002', kat:'Snack', harga:9000, modal:5000, stok:2, emoji:'🍪' },
+  { id:9, nama:'Arabica Beans 1kg', sku:'BBK-001', kat:'Bahan Baku', harga:120000, modal:95000, stok:2, emoji:'☕' },
+  { id:10, nama:'Paper Cup 8oz', sku:'BBK-002', kat:'Bahan Baku', harga:500, modal:300, stok:15, emoji:'🥤' },
+];
+
+const trxData = [
+  { id:'#TRX-90124', waktu:'14:25:30', pelanggan:'Andi Pratama', kasir:'Budi Santoso', metode:'QRIS (GoPay)', total:125000, status:'berhasil' },
+  { id:'#TRX-90123', waktu:'14:12:15', pelanggan:'Rina Safitri', kasir:'Rini Handayani', metode:'Tunai', total:45500, status:'berhasil' },
+  { id:'#TRX-90122', waktu:'13:55:04', pelanggan:'Guest User', kasir:'Andi Pratama', metode:'Debit Mandiri', total:210000, status:'berhasil' },
+  { id:'#TRX-90121', waktu:'13:40:22', pelanggan:'Budi Santoso', kasir:'Rini Handayani', metode:'Tunai', total:32000, status:'batal' },
+  { id:'#TRX-90120', waktu:'13:15:10', pelanggan:'Dian Wijaya', kasir:'Budi Santoso', metode:'QRIS (OVO)', total:88000, status:'berhasil' },
+  { id:'#TRX-90119', waktu:'12:50:44', pelanggan:'Ahmad Fauzi', kasir:'Siska Putri', metode:'Tunai', total:19000, status:'berhasil' },
+  { id:'#TRX-90118', waktu:'12:30:01', pelanggan:'Guest User', kasir:'Andi Pratama', metode:'QRIS (GoPay)', total:54500, status:'pending' },
+  { id:'#TRX-90117', waktu:'12:10:33', pelanggan:'Laila Nurma', kasir:'Budi Santoso', metode:'Kartu Debit', total:76000, status:'berhasil' },
+];
+
+const kasirData = [
+  { nama:'Budi Santoso', inisial:'BS', warna:'#3b82f6', shift:'Shift Pagi', terminal:'Terminal 1', trxHari:42, omsetBulan:14200000, status:'online' },
+  { nama:'Rini Handayani', inisial:'RH', warna:'#8b5cf6', shift:'Shift Pagi', terminal:'Terminal 2', trxHari:38, omsetBulan:11800000, status:'online' },
+  { nama:'Andi Pratama', inisial:'AP', warna:'#10b981', shift:'Shift Siang', terminal:'Terminal 3', trxHari:29, omsetBulan:9400000, status:'online' },
+  { nama:'Siska Putri', inisial:'SP', warna:'#f59e0b', shift:'Shift Siang', terminal:'Terminal 4', trxHari:15, omsetBulan:7200000, status:'online' },
+  { nama:'Deni Kurniawan', inisial:'DK', warna:'#ef4444', shift:'Shift Malam', terminal:'Terminal 5', trxHari:0, omsetBulan:8100000, status:'offline' },
+];
+
+const inventoriData = [
+  { nama:'Arabica Beans 1kg', kode:'BBK-001', kat:'Bahan Baku', stok:2, min:10, status:'kritis' },
+  { nama:'Paper Cup 8oz', kode:'BBK-002', kat:'Bahan Baku', stok:15, min:50, status:'menipis' },
+  { nama:'Fresh Milk 1L', kode:'BBK-003', kat:'Bahan Baku', stok:5, min:20, status:'kritis' },
+  { nama:'Gula Pasir 1kg', kode:'BBK-004', kat:'Bahan Baku', stok:8, min:10, status:'menipis' },
+  { nama:'Teh Celup', kode:'BBK-005', kat:'Bahan Baku', stok:45, min:30, status:'aman' },
+  { nama:'Kopi Robusta 1kg', kode:'BBK-006', kat:'Bahan Baku', stok:12, min:10, status:'aman' },
+  { nama:'Es Batu', kode:'BBK-007', kat:'Bahan Baku', stok:80, min:30, status:'aman' },
+  { nama:'Sedotan', kode:'BBK-008', kat:'Bahan Baku', stok:200, min:100, status:'aman' },
+];
+
+
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item, .nav-bottom-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'produk') renderAdminProduk(produkData);
+  if (page === 'riwayat') renderAdminRiwayat('semua');
+  if (page === 'kasir') renderKasir();
+  if (page === 'inventori') renderInventori();
+}
+
+
+function renderDashboard() {
+  document.getElementById('dash-trx-body').innerHTML = trxData.slice(0,5).map(r => `
+    <tr>
+      <td><a class="trx-id-link" onclick="showToast('Detail ${r.id}')">${r.id}</a></td>
+      <td>${r.waktu}</td>
+      <td>${r.pelanggan}</td>
+      <td>${r.metode}</td>
+      <td class="td-right">Rp ${r.total.toLocaleString('id-ID')}</td>
+      <td style="text-align:right"><span class="badge badge-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span></td>
+    </tr>
+  `).join('');
+}
+
+
+function renderAdminProduk(data) {
+  document.getElementById('admin-produk-table').innerHTML = data.map(p => {
+    const st = p.stok <= 2 ? 'kritis' : p.stok <= 10 ? 'menipis' : 'aman';
+    const stClass = st === 'aman' ? 'stock-ok' : st === 'menipis' ? 'stock-low' : 'stock-critical';
+    const stLabel = st === 'aman' ? 'Aman' : st === 'menipis' ? 'Menipis' : 'Kritis';
+    const margin = Math.round((p.harga - p.modal) / p.harga * 100);
+    return `<tr>
+      <td><b>${p.emoji} ${p.nama}</b></td>
+      <td style="color:var(--muted)">${p.sku}</td>
+      <td><span class="chip chip-blue">${p.kat}</span></td>
+      <td class="td-right">Rp ${p.harga.toLocaleString('id-ID')}</td>
+      <td class="td-right">${p.stok} pcs</td>
+      <td style="text-align:right"><span class="stock-pill ${stClass}">${stLabel}</span></td>
+      <td><div class="action-btns">
+        <button class="icon-action" onclick="showToast('Edit ${p.nama}')"><i class="ti ti-edit"></i></button>
+        <button class="icon-action del" onclick="showToast('${p.nama} dihapus')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterAdminProduk(q) {
+  renderAdminProduk(produkData.filter(p => p.nama.toLowerCase().includes(q.toLowerCase()) || p.sku.toLowerCase().includes(q.toLowerCase())));
+}
+function filterAdminKat(k) {
+  renderAdminProduk(k ? produkData.filter(p => p.kat === k) : produkData);
+}
+
+
+function renderAdminRiwayat(filter) {
+  const data = filter === 'semua' ? trxData : trxData.filter(r => r.status === filter);
+  document.getElementById('admin-riwayat-body').innerHTML = data.map(r => `
+    <tr>
+      <td><a class="trx-id-link" onclick="showToast('Detail ${r.id}')">${r.id}</a></td>
+      <td>${r.waktu}</td>
+      <td>${r.pelanggan}</td>
+      <td style="color:var(--muted)">${r.kasir}</td>
+      <td>${r.metode}</td>
+      <td class="td-right">Rp ${r.total.toLocaleString('id-ID')}</td>
+      <td style="text-align:right"><span class="badge badge-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAdminRiwayat(filter);
+}
+
+
+function renderKasir() {
+  document.getElementById('kasir-grid').innerHTML = kasirData.map(k => `
+    <div class="card kasir-card">
+      <div class="kasir-card-top">
+        <div class="kasir-avatar-lg" style="background:${k.warna}">${k.inisial}</div>
+        <div>
+          <div class="kasir-name">${k.nama}</div>
+          <div class="kasir-role">${k.shift} · ${k.terminal}</div>
+        </div>
+      </div>
+      <div class="kasir-stats">
+        <div class="ks-item"><label>Trx Hari Ini</label><span>${k.trxHari}</span></div>
+        <div class="ks-item"><label>Omset Bulan</label><span style="font-size:12px">Rp ${(k.omsetBulan/1000000).toFixed(1)}jt</span></div>
+      </div>
+      <div class="kasir-footer">
+        <div class="kasir-status">
+          <div class="status-dot ${k.status === 'online' ? 'dot-on' : 'dot-off'}"></div>
+          <span>${k.status === 'online' ? 'Online' : 'Offline'}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="icon-action" onclick="showToast('Edit ${k.nama}')"><i class="ti ti-edit"></i></button>
+          <button class="icon-action del" onclick="showToast('${k.nama} dihapus')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+function renderInventori() {
+  document.getElementById('inventori-table').innerHTML = inventoriData.map(i => {
+    const stClass = i.status === 'aman' ? 'stock-ok' : i.status === 'menipis' ? 'stock-low' : 'stock-critical';
+    const stLabel = { aman:'Aman', menipis:'Menipis', kritis:'Kritis' }[i.status];
+    return `<tr>
+      <td><b>${i.nama}</b></td>
+      <td style="color:var(--muted)">${i.kode}</td>
+      <td><span class="chip chip-blue">${i.kat}</span></td>
+      <td class="td-right" style="font-weight:700">${i.stok}</td>
+      <td class="td-right" style="color:var(--muted)">${i.min}</td>
+      <td style="text-align:right"><span class="stock-pill ${stClass}">${stLabel}</span></td>
+      <td><div class="action-btns">
+        <button class="icon-action" onclick="openModal('modal-tambah-stok')"><i class="ti ti-plus"></i></button>
+        <button class="icon-action" onclick="showToast('Edit ${i.nama}')"><i class="ti ti-edit"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+
+function switchSettings(btn, panelId) {
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['s-toko','s-akun','s-pembayaran','s-notif','s-printer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === panelId ? 'block' : 'none';
+  });
+}
+
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
+
+
+function tambahProduk() {
+  closeModal('modal-tambah-produk');
+  showToast('Produk baru berhasil ditambahkan!');
+}
+function tambahKasir() {
+  closeModal('modal-tambah-kasir');
+  showToast('Kasir baru berhasil didaftarkan!');
+}
+function updateStok() {
+  closeModal('modal-tambah-stok');
+  showToast('Stok berhasil diperbarui!');
+}
+function updateChart(val) {
+  showToast('Menampilkan data ' + val + ' hari terakhir...');
+}
+
+
+let _toastT;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  const ic = document.getElementById('toast-icon');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast' + (type === 'warn' ? ' warn' : '');
+  ic.className = type === 'warn' ? 'ti ti-alert-triangle' : 'ti ti-check';
+  t.classList.add('show');
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+
+renderDashboard();
+</script>
+</body>
+</html>
