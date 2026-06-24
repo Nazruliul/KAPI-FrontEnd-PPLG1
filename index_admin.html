@@ -958,6 +958,22 @@ const produkData = [
   { id:10, nama:'Paper Cup 8oz', sku:'BBK-002', kat:'Bahan Baku', harga:500, modal:300, stok:15, emoji:'🥤' },
 ];
 
+// ── Ambil produk dari server (dengan fallback offline) ──
+async function loadProdukAdmin() {
+    try {
+        const token = localStorage.getItem("token") || "";
+        const res   = await fetch("http://localhost:3000/api/products", {
+            headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) throw new Error("server error");
+        const data = await res.json();
+        produkData.length = 0;
+        data.products.forEach(p => produkData.push(p));
+    } catch (_) {
+        // Fallback ke data lokal
+    }
+}
+
 const trxData = [
   { id:'#TRX-90124', waktu:'14:25:30', pelanggan:'Andi Pratama', kasir:'Budi Santoso', metode:'QRIS (GoPay)', total:125000, status:'berhasil' },
   { id:'#TRX-90123', waktu:'14:12:15', pelanggan:'Rina Safitri', kasir:'Rini Handayani', metode:'Tunai', total:45500, status:'berhasil' },
@@ -996,7 +1012,8 @@ function navigate(page, btn) {
   if (btn) btn.classList.add('active');
 
   if (page === 'dashboard') renderDashboard();
-  if (page === 'produk') renderAdminProduk(produkData);
+
+  if (page === 'produk') { loadProdukAdmin().then(() => renderAdminProduk(produkData)); }
   if (page === 'riwayat') renderAdminRiwayat('semua');
   if (page === 'kasir') renderKasir();
   if (page === 'inventori') renderInventori();
@@ -1132,17 +1149,47 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
 
 
-function tambahProduk() {
+async function tambahProduk() {
+  const inputs  = document.querySelectorAll('#modal-tambah-produk .form-input');
+  const [nama, sku, harga, stok] = [...inputs].map(i => i.value.trim());
+  if (!nama || !sku || !harga) { showToast('Lengkapi data produk!', 'warn'); return; }
+
+  const payload = { nama, sku, harga: Number(harga), stok: Number(stok) || 0 };
+  try {
+    const token = localStorage.getItem("token") || "";
+    const res   = await fetch("http://localhost:3000/api/products", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body:    JSON.stringify(payload)
+    });
+    if (!res.ok) { const e = await res.json(); showToast(e.message || 'Gagal menambah produk', 'warn'); return; }
+  } catch (_) {
+    // Fallback: tambah ke data lokal sementara
+    produkData.push({ id: Date.now(), emoji: '📦', kat: 'Lainnya', modal: 0, ...payload });
+  }
   closeModal('modal-tambah-produk');
-  showToast('Produk baru berhasil ditambahkan!');
+  await loadProdukAdmin();
+  renderAdminProduk(produkData);
+  showToast('Produk "' + nama + '" berhasil ditambahkan!');
 }
 function tambahKasir() {
   closeModal('modal-tambah-kasir');
   showToast('Kasir baru berhasil didaftarkan!');
 }
-function updateStok() {
+async function updateStok() {
+  const select = document.querySelector('#modal-tambah-stok .form-input');
+  const jumlah = document.querySelectorAll('#modal-tambah-stok .form-input')[1]?.value;
+  if (!jumlah || Number(jumlah) <= 0) { showToast('Masukkan jumlah yang valid!', 'warn'); return; }
+
+  // Update lokal sementara (ganti dengan fetch PUT /api/products/:id saat endpoint tersedia)
+  const namaItem = select?.value;
+  const p = produkData.find(x => x.nama === namaItem || x.nama.includes(namaItem?.split(' ')[0]));
+  if (p) p.stok += Number(jumlah);
+
   closeModal('modal-tambah-stok');
-  showToast('Stok berhasil diperbarui!');
+  renderAdminProduk(produkData);
+  renderInventori();
+  showToast('Stok "' + (namaItem || 'item') + '" berhasil diperbarui!');
 }
 function updateChart(val) {
   showToast('Menampilkan data ' + val + ' hari terakhir...');
@@ -1163,6 +1210,18 @@ function showToast(msg, type) {
 
 
 renderDashboard();
+
+// ── Inisialisasi nama user di header ──
+(function initAdminSession() {
+  const nama = localStorage.getItem("nama") || "Admin";
+  const role = localStorage.getItem("role") || "admin";
+  const namaEl = document.querySelector(".user-info-text strong");
+  const roleEl = document.querySelector(".user-info-text span");
+  if (namaEl) namaEl.textContent = nama;
+  if (roleEl) roleEl.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+  const avatarEl = document.querySelector(".avatar");
+  if (avatarEl) avatarEl.textContent = nama.charAt(0).toUpperCase();
+})();
 </script>
 </body>
 </html>

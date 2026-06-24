@@ -179,33 +179,56 @@ hr{
 <script>
 document
 .getElementById("loginForm")
-.addEventListener("submit", function(e){
+.addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
-    const username =
-    document.getElementById("username").value;
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const errEl    = document.getElementById("error");
+    const btn      = document.querySelector(".login-btn");
 
-    const password =
-    document.getElementById("password").value;
+    btn.textContent = "Memproses...";
+    btn.disabled    = true;
+    errEl.innerText = "";
 
-    // ADMIN
-    if(username === "admin" &&
-       password === "admin123")
-    {
-        window.location.href = "index admin.html";
-    }
+    try {
+        const res  = await fetch("http://localhost:3000/api/auth/login", {
+            method:  "POST",
+            headers: { "Content-Type": "application/json" },
+            body:    JSON.stringify({ username, password })
+        });
+        const data = await res.json();
 
-    // USER
-    else if(username === "user" &&
-            password === "user123")
-    {
-        window.location.href = "kapi-kasir.html";
-    }
-
-    else{
-        document.getElementById("error").innerText =
-        "Username atau password salah!";
+        if (res.ok) {
+            localStorage.setItem("token", data.token);
+            localStorage.setItem("role",  data.user.role);
+            localStorage.setItem("nama",  data.user.nama);
+            window.location.href =
+                data.user.role === "admin"
+                    ? "index_admin.html"
+                    : "kapi-kasir.html";
+        } else {
+            errEl.innerText = data.message || "Username atau password salah!";
+        }
+    } catch (_) {
+        // Fallback offline — hapus blok ini setelah backend tersedia
+        if (username === "admin" && password === "admin123") {
+            localStorage.setItem("token", "offline-token");
+            localStorage.setItem("role",  "admin");
+            localStorage.setItem("nama",  "Admin");
+            window.location.href = "index_admin.html";
+        } else if (username === "user" && password === "user123") {
+            localStorage.setItem("token", "offline-token");
+            localStorage.setItem("role",  "kasir");
+            localStorage.setItem("nama",  "Kasir");
+            window.location.href = "kapi-kasir.html";
+        } else {
+            errEl.innerText = "Username atau password salah!";
+        }
+    } finally {
+        btn.textContent = "Masuk";
+        btn.disabled    = false;
     }
 
 });
