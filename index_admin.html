@@ -974,6 +974,7 @@ async function loadProdukAdmin() {
     }
 }
 
+// Seed awal — akan ditimpa data asli saat loadRiwayatAdmin() berhasil
 const trxData = [
   { id:'#TRX-90124', waktu:'14:25:30', pelanggan:'Andi Pratama', kasir:'Budi Santoso', metode:'QRIS (GoPay)', total:125000, status:'berhasil' },
   { id:'#TRX-90123', waktu:'14:12:15', pelanggan:'Rina Safitri', kasir:'Rini Handayani', metode:'Tunai', total:45500, status:'berhasil' },
@@ -984,6 +985,32 @@ const trxData = [
   { id:'#TRX-90118', waktu:'12:30:01', pelanggan:'Guest User', kasir:'Andi Pratama', metode:'QRIS (GoPay)', total:54500, status:'pending' },
   { id:'#TRX-90117', waktu:'12:10:33', pelanggan:'Laila Nurma', kasir:'Budi Santoso', metode:'Kartu Debit', total:76000, status:'berhasil' },
 ];
+
+// ── Ambil riwayat transaksi dari server (admin) ──
+async function loadRiwayatAdmin() {
+  try {
+    const token = localStorage.getItem('token') || '';
+    const res   = await fetch('http://localhost:3000/api/transaksi', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('server error');
+    const data = await res.json();
+    trxData.length = 0;
+    (data.transaksi || data).forEach(r => {
+      trxData.push({
+        id:        '#TRX-' + r.id,
+        waktu:     new Date(r.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        pelanggan: r.pelanggan || 'Pelanggan Umum',
+        kasir:     r.kasir     || '-',
+        metode:    r.metode    || 'Tunai',
+        total:     r.total,
+        status:    r.status    || 'berhasil'
+      });
+    });
+  } catch (_) {
+    // Tetap pakai data lokal jika server belum tersedia
+  }
+}
 
 const kasirData = [
   { nama:'Budi Santoso', inisial:'BS', warna:'#3b82f6', shift:'Shift Pagi', terminal:'Terminal 1', trxHari:42, omsetBulan:14200000, status:'online' },
@@ -1011,14 +1038,88 @@ function navigate(page, btn) {
   document.getElementById('page-' + page).classList.add('active');
   if (btn) btn.classList.add('active');
 
-  if (page === 'dashboard') renderDashboard();
+  if (page === 'dashboard') loadDashboard();
 
   if (page === 'produk') { loadProdukAdmin().then(() => renderAdminProduk(produkData)); }
-  if (page === 'riwayat') renderAdminRiwayat('semua');
+  if (page === 'riwayat') { loadRiwayatAdmin().then(() => renderAdminRiwayat('semua')); }
   if (page === 'kasir') renderKasir();
   if (page === 'inventori') renderInventori();
 }
 
+
+// ── Ambil data ringkasan dashboard dari server ──
+async function loadDashboard() {
+  try {
+    const token = localStorage.getItem('token') || '';
+    const headers = { 'Authorization': 'Bearer ' + token };
+
+    // Ringkasan (jumlah transaksi hari ini, total penjualan, stok menipis)
+    const resRing = await fetch('http://localhost:3000/api/laporan/ringkasan', { headers });
+    if (resRing.ok) {
+      const ring = (await resRing.json()).ringkasan || await resRing.json();
+      const statVals = document.querySelectorAll('.stat-value');
+      if (statVals[0]) statVals[0].textContent = 'Rp ' + (ring.total_penjualan_bulan || 0).toLocaleString('id-ID');
+      if (statVals[1]) statVals[1].textContent = (ring.jumlah_transaksi_bulan || 0).toLocaleString('id-ID');
+      if (statVals[2]) statVals[2].textContent = (ring.stok_kritis || 0) + ' Item';
+    }
+
+    // Produk terlaris
+    const resTerlaris = await fetch('http://localhost:3000/api/laporan/terlaris', { headers });
+    if (resTerlaris.ok) {
+      const { terlaris } = await resTerlaris.json();
+      const terlarisEl = document.getElementById('terlaris-list');
+      if (terlarisEl && terlaris?.length) {
+        terlarisEl.innerHTML = terlaris.slice(0, 5).map((p, i) => `
+          <div class="terlaris-item">
+            <span class="terlaris-rank">${i+1}</span>
+            <span class="terlaris-nama">${p.nama || p.produk_nama}</span>
+            <span class="terlaris-qty">${(p.total_terjual || p.qty || 0)} terjual</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Tren harian (update chart SVG)
+    const resHarian = await fetch('http://localhost:3000/api/laporan/harian', { headers });
+    if (resHarian.ok) {
+      const { harian } = await resHarian.json();
+      if (harian?.length) updateChartFromAPI(harian.slice(-7));
+    }
+
+    // Riwayat transaksi terbaru untuk tabel dashboard
+    await loadRiwayatAdmin();
+  } catch (_) {
+    // Tetap pakai data lokal jika server belum tersedia
+  }
+  renderDashboard();
+}
+
+function updateChartFromAPI(data) {
+  // data: array of { tanggal, total } — maks 7 titik
+  const maxVal = Math.max(...data.map(d => d.total), 1);
+  const xs     = [120, 190, 260, 330, 400, 470, 540].slice(0, data.length);
+  const ys     = data.map(d => Math.round(170 - (d.total / maxVal) * 150));
+  const days   = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+  const points = xs.map((x, i) => x + ',' + ys[i]).join(' ');
+  const area   = points + ' ' + xs[xs.length-1] + ',170 ' + xs[0] + ',170';
+
+  const lineEl = document.getElementById('chart-line');
+  const areaEl = document.getElementById('chart-area');
+  if (lineEl) lineEl.setAttribute('points', points);
+  if (areaEl) areaEl.setAttribute('points', area);
+
+  xs.forEach((x, i) => {
+    const dot   = document.getElementById('d' + i);
+    const label = document.getElementById('xl' + i);
+    const d     = data[i];
+    if (dot)   { dot.setAttribute('cx', x); dot.setAttribute('cy', ys[i]); }
+    if (label) {
+      const tgl = new Date(d.tanggal);
+      label.textContent = days[tgl.getDay()];
+    }
+  });
+}
 
 function renderDashboard() {
   document.getElementById('dash-trx-body').innerHTML = trxData.slice(0,5).map(r => `
@@ -1041,7 +1142,7 @@ function renderAdminProduk(data) {
     const stLabel = st === 'aman' ? 'Aman' : st === 'menipis' ? 'Menipis' : 'Kritis';
     const margin = Math.round((p.harga - p.modal) / p.harga * 100);
     return `<tr>
-      <td><b>${p.emoji} ${p.nama}</b></td>
+      <td><b>${p.emoji || "📦"} ${p.nama}</b></td>
       <td style="color:var(--muted)">${p.sku}</td>
       <td><span class="chip chip-blue">${p.kat}</span></td>
       <td class="td-right">Rp ${p.harga.toLocaleString('id-ID')}</td>
@@ -1209,7 +1310,7 @@ function showToast(msg, type) {
 }
 
 
-renderDashboard();
+loadDashboard();
 
 // ── Inisialisasi nama user di header ──
 (function initAdminSession() {

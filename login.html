@@ -218,10 +218,11 @@ document
             localStorage.setItem("role",  "admin");
             localStorage.setItem("nama",  "Admin");
             window.location.href = "index_admin.html";
-        } else if (username === "user" && password === "user123") {
+        } else if ((username === "kasir1" && password === "kasir123") ||
+                   (username === "user"   && password === "user123")) {
             localStorage.setItem("token", "offline-token");
             localStorage.setItem("role",  "kasir");
-            localStorage.setItem("nama",  "Kasir");
+            localStorage.setItem("nama",  username === "kasir1" ? "Kasir 1" : "Kasir");
             window.location.href = "kapi-kasir.html";
         } else {
             errEl.innerText = "Username atau password salah!";

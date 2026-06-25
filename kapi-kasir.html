@@ -706,6 +706,7 @@ const produkData = [
   { id: 8, nama: 'Biskuit Coklat', sku: 'SNK-002', harga: 9000, stok: 60, emoji: '🍪', kategori: 'Snack' },
 ];
 
+// Seed awal — akan ditimpa data asli saat loadRiwayat() berhasil
 const riwayatData = [
   { id: '#KP-88291', waktu: '14:20', pelanggan: 'Ani Wijaya', metode: 'QRIS', icon: '📱', total: 125000, status: 'berhasil' },
   { id: '#KP-88290', waktu: '13:55', pelanggan: 'Andi Pratama', metode: 'Tunai', icon: '💵', total: 45000, status: 'berhasil' },
@@ -715,6 +716,32 @@ const riwayatData = [
   { id: '#KP-88286', waktu: '11:10', pelanggan: 'Pelanggan Umum', metode: 'Kartu Debit', icon: '💳', total: 33000, status: 'gagal' },
   { id: '#KP-88285', waktu: '10:30', pelanggan: 'Rini Handayani', metode: 'Tunai', icon: '💵', total: 87000, status: 'berhasil' },
 ];
+
+// ── Ambil riwayat transaksi dari server ──
+async function loadRiwayat() {
+  try {
+    const token = localStorage.getItem('token') || '';
+    const res   = await fetch('http://localhost:3000/api/transaksi', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) throw new Error('server error');
+    const data = await res.json();
+    riwayatData.length = 0;
+    (data.transaksi || data).forEach(r => {
+      riwayatData.push({
+        id:        '#TRX-' + r.id,
+        waktu:     new Date(r.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        pelanggan: r.pelanggan || 'Pelanggan Umum',
+        metode:    r.metode    || 'Tunai',
+        icon:      r.metode === 'QRIS' ? '📱' : r.metode === 'Kartu Debit' ? '💳' : '💵',
+        total:     r.total,
+        status:    r.status    || 'berhasil'
+      });
+    });
+  } catch (_) {
+    // Tetap pakai data lokal jika server belum tersedia
+  }
+}
 
 let cart = [];
 
@@ -750,14 +777,14 @@ function navigate(page) {
 
   if (page === 'produk') { loadProduk().then(() => renderProduk(produkData)); }
   if (page === 'pos') { loadProduk().then(() => renderPOS()); }
-  if (page === 'riwayat') renderRiwayat('semua');
+  if (page === 'riwayat') { loadRiwayat().then(() => renderRiwayat('semua')); }
 }
 
 function renderProduk(data) {
   const grid = document.getElementById('product-grid');
   grid.innerHTML = data.map(p => `
     <div class="product-card" onclick="addToCart(${p.id})">
-      <div class="product-img">${p.emoji}</div>
+      <div class="product-img">${p.emoji || "📦"}</div>
       <div class="product-info">
         <div class="product-name">${p.nama}</div>
         <div class="product-sku">${p.sku}</div>
@@ -784,7 +811,7 @@ function renderPOS() {
   const list = document.getElementById('pos-product-list');
   list.innerHTML = produkData.map(p => `
     <div class="pos-product-item" onclick="addToCart(${p.id})">
-      <span class="emoji">${p.emoji}</span>
+      <span class="emoji">${p.emoji || "📦"}</span>
       <div class="p-name">${p.nama}</div>
       <div class="p-price">${fmt(p.harga)}</div>
     </div>
@@ -841,20 +868,68 @@ function selectPayment(method) {
   document.getElementById('pm-'+method).classList.add('selected');
 }
 
-function bayar() {
+async function bayar() {
   if (cart.length === 0) { showToast('Keranjang masih kosong!'); return; }
-  const total = cart.reduce((s, x) => s + x.harga * x.qty, 0) * 1.1;
-  const id = '#KP-' + (88291 + Math.floor(Math.random()*100));
-  riwayatData.unshift({ id, waktu: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}), pelanggan: 'Pelanggan Umum', metode: selectedPayment === 'tunai' ? 'Tunai' : selectedPayment === 'qris' ? 'QRIS' : 'Kartu Debit', icon: selectedPayment === 'tunai' ? '💵' : selectedPayment === 'qris' ? '📱' : '💳', total: Math.round(total), status: 'berhasil' });
-  // Kurangi stok produk sesuai qty yang dibeli
-  cart.forEach(item => {
-    const p = produkData.find(x => x.id === item.id);
-    if (p) p.stok = Math.max(0, p.stok - item.qty);
-  });
 
-  cart = [];
-  renderCart();
-  showToast('Transaksi ' + id + ' berhasil!');
+  const subtotal        = cart.reduce((s, x) => s + x.harga * x.qty, 0);
+  const totalDenganPajak = Math.round(subtotal * 1.1);
+  const token           = localStorage.getItem('token') || '';
+  const items           = cart.map(item => ({ produk_id: item.id, qty: item.qty }));
+  const metodeLabel     = selectedPayment === 'tunai' ? 'Tunai' : selectedPayment === 'qris' ? 'QRIS' : 'Kartu Debit';
+  const metodeIcon      = selectedPayment === 'tunai' ? '💵' : selectedPayment === 'qris' ? '📱' : '💳';
+
+  // Nonaktifkan tombol bayar selama proses
+  const btnBayar = document.querySelector('.checkout-btn') || document.querySelector('[onclick="bayar()"]');
+  if (btnBayar) { btnBayar.disabled = true; btnBayar.textContent = 'Memproses...'; }
+
+  try {
+    const res  = await fetch('http://localhost:3000/api/transaksi', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body:    JSON.stringify({ items, bayar: totalDenganPajak })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      showToast(data.message || 'Transaksi gagal, coba lagi');
+      return;
+    }
+
+    const trx = data.transaksi;
+    riwayatData.unshift({
+      id:        '#TRX-' + trx.id,
+      waktu:     new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      pelanggan: 'Pelanggan Umum',
+      metode:    metodeLabel,
+      icon:      metodeIcon,
+      total:     trx.total,
+      status:    'berhasil'
+    });
+
+    cart = [];
+    renderCart();
+    await loadProduk(); // refresh stok dari server, bukan kurangi manual
+    showToast('Transaksi #TRX-' + trx.id + ' berhasil! Kembalian: Rp ' + (trx.kembalian || 0).toLocaleString('id-ID'));
+
+  } catch (_) {
+    // Fallback offline — hapus setelah backend tersedia
+    const id = '#KP-' + (88291 + Math.floor(Math.random() * 1000));
+    riwayatData.unshift({
+      id, pelanggan: 'Pelanggan Umum',
+      waktu:   new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      metode:  metodeLabel, icon: metodeIcon,
+      total:   totalDenganPajak, status: 'berhasil'
+    });
+    cart.forEach(item => {
+      const p = produkData.find(x => x.id === item.id);
+      if (p) p.stok = Math.max(0, p.stok - item.qty);
+    });
+    cart = [];
+    renderCart();
+    showToast('Transaksi ' + id + ' berhasil! (Offline)');
+  } finally {
+    if (btnBayar) { btnBayar.disabled = false; btnBayar.textContent = 'Proses Pembayaran'; }
+  }
 }
 
 function renderRiwayat(filter) {
